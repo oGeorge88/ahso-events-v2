@@ -1,6 +1,6 @@
 // pages/events/[id].js
 
-/*import { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import Image from "next/image";
 
@@ -97,7 +97,7 @@ export default function EventDetailPage() {
         <Image
           src={event.imageURL || "/sample-event.jpg"}
           alt={event.name}
-          layout="fill"
+          fill
           className="object-cover"
           priority
         />
@@ -193,4 +193,3 @@ export default function EventDetailPage() {
     </div>
   );
 }
-*/

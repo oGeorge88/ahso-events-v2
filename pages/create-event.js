@@ -40,6 +40,7 @@ export default function CreateEvent() {
   const router = useRouter();
   const [isClient, setIsClient] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
+  const [isRedirecting, setIsRedirecting] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
 
   const [formData, setFormData] = useState({
@@ -68,8 +69,14 @@ export default function CreateEvent() {
 
   // Helper functions - wrapped in useCallback to prevent useEffect warnings
   const redirectToLogin = useCallback(() => {
-    router.replace(`/create-login?redirect=${router.pathname}`);
-  }, [router]);
+    if (isRedirecting) return; // Prevent duplicate redirects
+    setIsRedirecting(true);
+    
+    // Add a small delay to prevent race conditions
+    setTimeout(() => {
+      router.replace(`/create-login?redirect=${router.pathname}`);
+    }, 100);
+  }, [router, isRedirecting]);
 
   const countWords = useCallback((text) => {
     return text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
@@ -129,7 +136,7 @@ export default function CreateEvent() {
   }, []);
 
   useEffect(() => {
-    if (!isClient) return;
+    if (!isClient || isRedirecting) return;
 
     const auth = localStorage.getItem("create_event_auth");
     const authTime = localStorage.getItem("create_event_auth_time");
@@ -151,7 +158,7 @@ export default function CreateEvent() {
     }
 
     setAuthChecked(true);
-  }, [isClient, redirectToLogin]);
+  }, [isClient, redirectToLogin, isRedirecting]);
 
   // Update word count when description changes
   useEffect(() => {
@@ -381,7 +388,7 @@ export default function CreateEvent() {
     }
   };
 
-  if (!isClient) return null;
+  if (!isClient || isRedirecting) return null;
   if (!authChecked) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -416,9 +423,15 @@ export default function CreateEvent() {
 
             <motion.button
               onClick={() => {
+                if (isRedirecting) return; // Prevent duplicate redirects
+                setIsRedirecting(true);
                 localStorage.removeItem("create_event_auth");
                 localStorage.removeItem("create_event_auth_time");
-                router.replace("/create-login");
+                
+                // Add a small delay to prevent race conditions
+                setTimeout(() => {
+                  router.replace("/create-login");
+                }, 100);
               }}
               className="flex items-center text-red-600 hover:text-red-700 transition-colors"
               whileHover={{ scale: 1.02 }}

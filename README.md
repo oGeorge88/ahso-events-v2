@@ -71,8 +71,8 @@ Browse **upcoming**, **past**, or **all** events with dynamic filtering, smart s
 1. **Clone the repository**:
 
    ```bash
-   git clone https://github.com/your-username/ahso-events.git
-   cd ahso-events
+   git clone https://github.com/your-username/ahso-events-v2.git
+   cd ahso-events-v2
    ```
 
 2. **Install dependencies**:
