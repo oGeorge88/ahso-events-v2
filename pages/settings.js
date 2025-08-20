@@ -1,164 +1,271 @@
-import { useAppContext } from "../contexts/AppContext";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/router";
-import { FaBell, FaMoon, FaLanguage } from "react-icons/fa";
-import { toast } from "react-toastify";
+"use client"
+
+import { useAppContext } from "../contexts/AppContext" // Fixed import path to correctly reference AppContext from root directory
+import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
+import { FaBell, FaMoon, FaLanguage, FaSave, FaArrowLeft, FaSignOutAlt } from "react-icons/fa"
+
+// Translation helper
+const translations = {
+  en: {
+    settings: "Settings",
+    back: "Back",
+    notifications: "Notifications",
+    darkMode: "Dark Mode",
+    language: "Language",
+    saveSettings: "Save Settings",
+    saving: "Saving...",
+    signOut: "Sign Out",
+    switchToIgbo: "Switch to Igbo",
+    switchToEnglish: "Switch to English",
+    settingsSaved: "Settings saved successfully!",
+    darkModeEnabled: "Dark mode updated!",
+    notificationsToggled: "Notifications updated!",
+    switchedToEnglish: "Switched to English",
+    switchedToIgbo: "Switched to Igbo",
+  },
+  ig: {
+    settings: "Ntọala",
+    back: "Laghachi",
+    notifications: "Ọkwa",
+    darkMode: "Ọnọdụ Ọchịchịrị",
+    language: "Asụsụ",
+    saveSettings: "Chekwaa Ntọala",
+    saving: "Na-echekwa...",
+    signOut: "Pụọ",
+    switchToIgbo: "Gbanwee gaa Igbo",
+    switchToEnglish: "Gbanwee gaa English",
+    settingsSaved: "Echekwara ntọala nke ọma!",
+    darkModeEnabled: "Emelitela ọnọdụ ọchịchịrị!",
+    notificationsToggled: "Emelitela ọkwa!",
+    switchedToEnglish: "Agbanweela gaa English",
+    switchedToIgbo: "Agbanweela gaa Igbo",
+  },
+}
 
 export default function SettingsPage() {
-  const { darkMode, setDarkMode, language, setLanguage } = useAppContext();
-  const router = useRouter();
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [isMounted, setIsMounted] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
+  const {
+    darkMode,
+    toggleDarkMode,
+    language,
+    setLanguage,
+    notificationsEnabled,
+    toggleNotifications,
+    addNotification,
+  } = useAppContext()
 
-  // Prevent hydration mismatch
+  const router = useRouter()
+  const [isMounted, setIsMounted] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
+
+  const translate = (key) => translations[language]?.[key] || key
+
   useEffect(() => {
-    setIsMounted(true);
-  }, []);
+    setIsMounted(true)
+  }, [])
 
   const handleGoBack = () => {
-    if (window.history.length > 1) {
-      router.back();
-    } else {
-      router.push("/");
-    }
-  };
+    router.back()
+  }
 
   const handleToggleDarkMode = () => {
-    const newDarkMode = !darkMode;
-    setDarkMode(newDarkMode);
-    localStorage.setItem("darkMode", JSON.stringify(newDarkMode));
-    toast.success(language === "en" ? "Dark mode enabled" : "Uzo Ojii egosipụtara");
-  };
+    toggleDarkMode()
+    addNotification({
+      type: "success",
+      message: translate("darkModeEnabled"),
+    })
+  }
 
   const handleToggleNotifications = () => {
-    setNotificationsEnabled((prev) => !prev);
-    toast.success(language === "en" ? "Notifications toggled" : "Ịkpalite Ozi gbanwere");
-  };
+    toggleNotifications()
+    addNotification({
+      type: "success",
+      message: translate("notificationsToggled"),
+    })
+  }
 
   const handleSwitchLanguage = () => {
-    const newLanguage = language === "en" ? "ig" : "en";
-    setLanguage(newLanguage);
-    toast.success(newLanguage === "en" ? "Switched to English" : "Gbanwee gaa Igbo");
-  };
+    const newLanguage = language === "en" ? "ig" : "en"
+    setLanguage(newLanguage)
+    addNotification({
+      type: "success",
+      message: newLanguage === "en" ? translate("switchedToEnglish") : translations.ig.switchedToIgbo,
+    })
+  }
 
   const handleSaveSettings = () => {
-    setIsSaving(true);
+    setIsSaving(true)
     setTimeout(() => {
-      setIsSaving(false);
-      toast.success(language === "en" ? "Settings saved" : "Ntọala echekwara");
-    }, 1000);
-  };
+      setIsSaving(false)
+      addNotification({
+        type: "success",
+        message: translate("settingsSaved"),
+      })
+    }, 1000)
+  }
 
   const handleSignOut = () => {
-    router.push("/");
-  };
+    localStorage.clear()
+    router.push("/")
+  }
 
-  if (!isMounted) return null;
+  if (!isMounted) return null
 
   return (
     <div
-      className={`min-h-screen flex flex-col items-center justify-center px-6 py-10 ${
-        darkMode ? "bg-black text-white" : "bg-white text-black"
+      className={`min-h-screen transition-all duration-300 ${
+        darkMode
+          ? "bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900"
+          : "bg-gradient-to-br from-slate-50 via-white to-slate-100"
       }`}
     >
-      <div className="w-full max-w-md space-y-6">
-
-        {/* Back Button */}
-        <button
-          onClick={handleGoBack}
-          className="self-start mb-4 px-3 py-1 rounded bg-gray-300 hover:bg-gray-400 dark:bg-gray-700 dark:hover:bg-gray-600 transition-colors"
-        >
-          ← {language === "en" ? "Back" : "Laghachi"}
-        </button>
-
-        <h1 className="text-3xl md:text-4xl font-bold text-center">
-          {language === "en" ? "Settings" : "Ntọala"}
-        </h1>
-
-        {/* Notifications Toggle */}
-        <section className="flex items-center justify-between w-full py-4 border-b">
-          <div className="flex items-center">
-            <FaBell className="text-2xl mr-4 text-yellow-500" aria-hidden="true" />
-            <span className="text-lg">{language === "en" ? "Notifications" : "Ịkpalite Ozi"}</span>
-          </div>
-          <label className="inline-flex items-center cursor-pointer" htmlFor="notifications-toggle">
-            <input
-              id="notifications-toggle"
-              type="checkbox"
-              checked={notificationsEnabled}
-              onChange={handleToggleNotifications}
-              aria-label={language === "en" ? "Toggle Notifications" : "Gbanwee Ozi"}
-              className="sr-only peer"
-            />
-            <div
-              className="w-11 h-6 bg-gray-300 peer-checked:bg-red-500 rounded-full relative
-                         after:absolute after:top-0.5 after:left-0.5 after:bg-white after:h-5 after:w-5
-                         after:rounded-full after:transition-all peer-checked:translate-x-5"
-            ></div>
-          </label>
-        </section>
-
-        {/* Dark Mode Toggle */}
-        <section className="flex items-center justify-between w-full py-4 border-b">
-          <div className="flex items-center">
-            <FaMoon className="text-2xl mr-4 text-gray-700 dark:text-gray-300" aria-hidden="true" />
-            <span className="text-lg">{language === "en" ? "Dark Mode" : "Uzo Ojii"}</span>
-          </div>
-          <label className="inline-flex items-center cursor-pointer" htmlFor="darkmode-toggle">
-            <input
-              id="darkmode-toggle"
-              type="checkbox"
-              checked={darkMode}
-              onChange={handleToggleDarkMode}
-              aria-label={language === "en" ? "Toggle Dark Mode" : "Gbanwee Uzo Ojii"}
-              className="sr-only peer"
-            />
-            <div
-              className="w-11 h-6 bg-gray-300 peer-checked:bg-black rounded-full relative
-                         after:absolute after:top-0.5 after:left-0.5 after:bg-white after:h-5 after:w-5
-                         after:rounded-full after:transition-all peer-checked:translate-x-5"
-            ></div>
-          </label>
-        </section>
-
-        {/* Language Switch Button */}
-        <section className="flex items-center justify-between w-full py-4 border-b">
-          <div className="flex items-center">
-            <FaLanguage className="text-2xl mr-4 text-blue-500" aria-hidden="true" />
-            <span className="text-lg">{language === "en" ? "Language" : "Asụsụ"}</span>
-          </div>
+      <div className="container mx-auto px-4 py-8 max-w-2xl">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
           <button
-            onClick={handleSwitchLanguage}
-            className="px-3 py-1 rounded bg-gray-200 text-black text-sm hover:bg-gray-300"
+            onClick={handleGoBack}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
+              darkMode
+                ? "bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+                : "bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-sm"
+            }`}
           >
-            {language === "en" ? "Switch to Igbo" : "Gbanwee gaa English"}
+            <FaArrowLeft className="text-sm" />
+            {translate("back")}
           </button>
-        </section>
+        </div>
 
-        {/* Save Settings Button */}
-        <button
-          onClick={handleSaveSettings}
-          disabled={isSaving}
-          className="w-full bg-blue-600 hover:bg-blue-700 transition-colors text-white py-3 rounded-full font-semibold text-lg disabled:opacity-70"
+        {/* Settings Card */}
+        <div
+          className={`rounded-2xl backdrop-blur-sm border transition-all duration-300 ${
+            darkMode ? "bg-slate-800/50 border-slate-700/50 shadow-2xl" : "bg-white/80 border-slate-200/50 shadow-xl"
+          }`}
         >
-          {isSaving
-            ? language === "en"
-              ? "Saving..."
-              : "Na-echekwa..."
-            : language === "en"
-            ? "Save Settings"
-            : "Chekwaa Ntọala"}
-        </button>
+          {/* Header */}
+          <div className={`px-8 py-6 border-b ${darkMode ? "border-slate-700/50" : "border-slate-200/50"}`}>
+            <h1
+              className={`text-3xl font-bold bg-gradient-to-r from-slate-700 to-amber-600 bg-clip-text text-transparent ${
+                darkMode ? "from-slate-200 to-amber-400" : ""
+              }`}
+            >
+              {translate("settings")}
+            </h1>
+          </div>
 
-        {/* Sign Out Button */}
-        <button
-          onClick={handleSignOut}
-          className="w-full bg-[#2A007E] hover:bg-[#1F0061] transition-colors text-white py-3 rounded-full font-semibold text-lg"
-        >
-          {language === "en" ? "Sign Out" : "Pụọ"}
-        </button>
+          {/* Settings Options */}
+          <div className="p-8 space-y-6">
+            {/* Notifications Toggle */}
+            <div
+              className={`flex items-center justify-between p-6 rounded-xl transition-all duration-200 ${
+                darkMode
+                  ? "bg-slate-700/30 hover:bg-slate-700/50 border border-slate-600/30"
+                  : "bg-slate-50/50 hover:bg-slate-100/50 border border-slate-200/50"
+              }`}
+            >
+              <div className="flex items-center gap-4">
+                <div className={`p-3 rounded-lg ${darkMode ? "bg-amber-500/20" : "bg-amber-100"}`}>
+                  <FaBell className="text-xl text-amber-600" />
+                </div>
+                <div>
+                  <h3 className={`font-semibold text-lg ${darkMode ? "text-slate-200" : "text-slate-800"}`}>
+                    {translate("notifications")}
+                  </h3>
+                </div>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={notificationsEnabled}
+                  onChange={handleToggleNotifications}
+                  className="sr-only peer"
+                />
+                <div className="w-14 h-7 bg-slate-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-amber-300 dark:peer-focus:ring-amber-800 rounded-full peer dark:bg-slate-600 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-amber-500 peer-checked:to-amber-600"></div>
+              </label>
+            </div>
+
+            {/* Dark Mode Toggle */}
+            <div
+              className={`flex items-center justify-between p-6 rounded-xl transition-all duration-200 ${
+                darkMode
+                  ? "bg-slate-700/30 hover:bg-slate-700/50 border border-slate-600/30"
+                  : "bg-slate-50/50 hover:bg-slate-100/50 border border-slate-200/50"
+              }`}
+            >
+              <div className="flex items-center gap-4">
+                <div className={`p-3 rounded-lg ${darkMode ? "bg-slate-500/20" : "bg-slate-100"}`}>
+                  <FaMoon className={`text-xl ${darkMode ? "text-slate-300" : "text-slate-600"}`} />
+                </div>
+                <div>
+                  <h3 className={`font-semibold text-lg ${darkMode ? "text-slate-200" : "text-slate-800"}`}>
+                    {translate("darkMode")}
+                  </h3>
+                </div>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" checked={darkMode} onChange={handleToggleDarkMode} className="sr-only peer" />
+                <div className="w-14 h-7 bg-slate-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-slate-300 dark:peer-focus:ring-slate-800 rounded-full peer dark:bg-slate-600 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-slate-700 peer-checked:to-slate-900"></div>
+              </label>
+            </div>
+
+            {/* Language Switch */}
+            <div
+              className={`flex items-center justify-between p-6 rounded-xl transition-all duration-200 ${
+                darkMode
+                  ? "bg-slate-700/30 hover:bg-slate-700/50 border border-slate-600/30"
+                  : "bg-slate-50/50 hover:bg-slate-100/50 border border-slate-200/50"
+              }`}
+            >
+              <div className="flex items-center gap-4">
+                <div className={`p-3 rounded-lg ${darkMode ? "bg-blue-500/20" : "bg-blue-100"}`}>
+                  <FaLanguage className="text-xl text-blue-600" />
+                </div>
+                <div>
+                  <h3 className={`font-semibold text-lg ${darkMode ? "text-slate-200" : "text-slate-800"}`}>
+                    {translate("language")}
+                  </h3>
+                  <p className={`text-sm ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
+                    {language === "en" ? "English" : "Igbo"}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={handleSwitchLanguage}
+                className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
+                  darkMode ? "bg-blue-600 hover:bg-blue-700 text-white" : "bg-blue-600 hover:bg-blue-700 text-white"
+                }`}
+              >
+                {language === "en" ? translate("switchToIgbo") : translate("switchToEnglish")}
+              </button>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className={`px-8 py-6 border-t space-y-4 ${darkMode ? "border-slate-700/50" : "border-slate-200/50"}`}>
+            <button
+              onClick={handleSaveSettings}
+              disabled={isSaving}
+              className={`w-full flex items-center justify-center gap-3 py-4 rounded-xl font-semibold text-lg transition-all duration-200 ${
+                isSaving
+                  ? "bg-slate-400 cursor-not-allowed"
+                  : "bg-gradient-to-r from-slate-700 to-amber-600 hover:from-slate-800 hover:to-amber-700 shadow-lg hover:shadow-xl transform hover:scale-[1.02]"
+              } text-white`}
+            >
+              <FaSave className="text-lg" />
+              {isSaving ? translate("saving") : translate("saveSettings")}
+            </button>
+
+            <button
+              onClick={handleSignOut}
+              className={`w-full flex items-center justify-center gap-3 py-4 rounded-xl font-semibold text-lg transition-all duration-200 ${
+                darkMode ? "bg-red-600 hover:bg-red-700 text-white" : "bg-red-600 hover:bg-red-700 text-white"
+              } shadow-lg hover:shadow-xl transform hover:scale-[1.02]`}
+            >
+              <FaSignOutAlt className="text-lg" />
+              {translate("signOut")}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
-  );
+  )
 }

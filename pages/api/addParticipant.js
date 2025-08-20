@@ -3,7 +3,7 @@ import { ObjectId } from "mongodb";
 
 export default async function handler(req, res) {
   if (req.method === 'POST') {
-    const { eventId, name, email } = req.body;
+    const { eventId, name, email, phone } = req.body;
 
     if (!eventId || !name || !email) {
       return res.status(400).json({ success: false, message: 'Missing required fields' });
@@ -16,10 +16,15 @@ export default async function handler(req, res) {
 
       console.log(`Adding participant: ${name}, ${email} to event ${eventId}`);
 
-      // 👇 Add the participant (MongoDB will create the 'participants' array if it doesn't exist)
+      // Add the participant (MongoDB will create the 'participants' array if it doesn't exist)
+      const participantData = { name, email };
+      if (phone) {
+        participantData.phone = phone;
+      }
+
       const result = await events.updateOne(
         { _id: new ObjectId(eventId) },
-        { $push: { participants: { name, email } } }
+        { $push: { participants: participantData } }
       );
 
       if (result.modifiedCount === 0) {
@@ -31,7 +36,7 @@ export default async function handler(req, res) {
         message: 'Participant added successfully!'
       });
     } catch (error) {
-      console.error(error);
+      console.error('Add participant error:', error);
       return res.status(500).json({
         success: false,
         message: 'Something went wrong'
