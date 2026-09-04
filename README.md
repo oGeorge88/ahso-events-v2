@@ -27,7 +27,7 @@ Browse **upcoming**, **past**, or **all** events with dynamic filtering, smart s
 
 ### 🔐 **Robust Admin System**
 * 👤 **Secure Admin Authentication** – 
-  * **Admin Signup**: Requires Super Admin Passcode (`adminispowerful`)
+  * **Admin Signup**: Requires a Super Admin Passcode set via environment variable
   * **Admin Login**: Dual authentication system supporting both Mongoose and raw MongoDB
   * **Password Security**: bcrypt hashing with salt rounds
 * ⚙️ **Complete CRUD Operations** – Create, read, update, delete events with validation
@@ -71,7 +71,7 @@ Browse **upcoming**, **past**, or **all** events with dynamic filtering, smart s
 1. **Clone the repository**:
 
    ```bash
-   git clone https://github.com/your-username/ahso-events-v2.git
+   git clone https://github.com/oGeorge88/ahso-events-v2.git
    cd ahso-events-v2
    ```
 
@@ -93,7 +93,7 @@ Browse **upcoming**, **past**, or **all** events with dynamic filtering, smart s
    GOOGLE_CLIENT_SECRET=<your-google-client-secret>
    GOOGLE_REFRESH_TOKEN=<your-google-refresh-token>
    GOOGLE_CALENDAR_ID=<your-google-calendar-id>
-   SUPER_ADMIN_PASSCODE=adminispowerful
+   SUPER_ADMIN_PASSCODE=your_super_admin_passcode_here
    ```
 
 4. **Start development server**:
@@ -211,7 +211,6 @@ utils/
 * `DELETE /api/admin/events/[id]` – Delete events (admin-only)
 
 ### **Utility APIs**
-* `GET /api/debug-events` – Development debugging and data inspection
 * `POST /api/migrate-events` – Database migration and data transformation
 * `GET /api/calendar` – Google Calendar integration and sync
 
@@ -220,7 +219,7 @@ utils/
 ## 🔐 Enhanced Authentication & Security
 
 ### **Multi-Layer Admin Security**
-* **Passcode Protection**: New admins require super admin passcode (`adminispowerful`)
+* **Passcode Protection**: New admins require a super admin passcode set via the `SUPER_ADMIN_PASSCODE` environment variable
 * **Dual Authentication**: Supports both Mongoose and raw MongoDB admin queries
 * **Role-Based Access**: Differentiated permissions for `admin` and `superadmin` roles
 * **Password Security**: bcrypt hashing with configurable salt rounds
